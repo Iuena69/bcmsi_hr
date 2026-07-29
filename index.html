@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HR Recruitment · Apply Now</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,sans-serif; }
+        body { background:#f4f7fc; padding:2rem 1.5rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+        .container { max-width:900px; width:100%; background:white; border-radius:32px; box-shadow:0 20px 40px -12px rgba(0,20,30,0.25); padding:2rem; }
+        .header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; border-bottom:3px solid #eef3f8; padding-bottom:0.75rem; margin-bottom:2rem; }
+        h1 { font-size:2rem; font-weight:700; color:#0b2b3d; display:flex; align-items:center; gap:12px; }
+        h1 i { color:#1a6d8a; font-size:1.8rem; }
+        .admin-link { background:#1a6d8a; color:white; padding:0.6rem 1.4rem; border-radius:40px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; transition:0.2s; }
+        .admin-link:hover { background:#0e5773; transform:scale(0.97); }
+        .privacy-notice { background:#fef9e7; border:2px solid #f1c40f; border-radius:16px; padding:1.2rem 1.5rem; text-align:center; margin-bottom:1.5rem; }
+        .privacy-notice i { font-size:1.5rem; color:#f39c12; }
+        .privacy-notice h3 { color:#2c3e50; margin:0.3rem 0; }
+        .privacy-notice p { color:#5a7e91; font-size:0.9rem; }
+        .form-card { background:#f9fcff; border-radius:24px; padding:1.75rem; border:1px solid #e2edf5; }
+        .form-card h2 { font-size:1.3rem; color:#134b61; margin-bottom:1.5rem; display:flex; align-items:center; gap:10px; }
+        .form-group { margin-bottom:1.2rem; }
+        .form-group label { display:block; font-weight:600; font-size:0.85rem; text-transform:uppercase; color:#2f5a6e; margin-bottom:5px; }
+        .form-group label .required { color:#c0392b; margin-left:4px; }
+        .form-group input, .form-group select, .form-group textarea { width:100%; padding:0.7rem 1rem; border:1px solid #d3e0e9; border-radius:16px; font-size:0.95rem; background:white; transition:0.2s; }
+        .form-group textarea { min-height:80px; resize:vertical; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:2px solid #1f7c9c; border-color:transparent; box-shadow:0 0 0 3px rgba(31,124,156,0.2); }
+        .form-group input[type="file"] { padding:0.5rem 0.8rem; border:2px dashed #d3e0e9; background:#f4f9fe; cursor:pointer; }
+        .inline-group { display:flex; flex-wrap:wrap; gap:0.8rem 1.2rem; background:#eef5fa; padding:0.8rem 1.2rem; border-radius:20px; margin-top:0.2rem; }
+        .inline-group label { display:flex; align-items:center; gap:6px; font-weight:500; font-size:0.9rem; color:#1b4d62; text-transform:none; }
+        .inline-group input[type="checkbox"] { width:18px; height:18px; accent-color:#1f7c9c; }
+        .btn { background:#1a6d8a; color:white; font-weight:700; padding:0.9rem 1.8rem; border-radius:40px; border:1px solid #136076; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:12px; transition:0.2s; width:100%; margin-top:0.5rem; }
+        .btn:hover { background:#0e5773; transform:scale(0.98); }
+        .btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+        .btn-outline { background:transparent; border:2px solid #1a6d8a; color:#1a6d8a; }
+        .btn-outline:hover { background:#e3f0f7; }
+        .button-group { display:flex; gap:1rem; margin-top:0.5rem; }
+        .button-group .btn { flex:1; margin-top:0; }
+        @media (max-width:600px) { .button-group { flex-direction:column; gap:0.5rem; } }
+        .success-msg { display:none; background:#d4edda; color:#155724; border:1px solid #c3e6cb; border-radius:16px; padding:1rem; text-align:center; margin-top:1rem; }
+        .success-msg.visible { display:block; }
+        .text-sm { font-size:0.75rem; color:#5a7e91; display:block; margin-top:4px; }
+        .consent-group { background:#e8f4f8; border-radius:16px; padding:1rem; border:2px solid #1a6d8a; margin-bottom:1.5rem; }
+        .consent-group label { font-weight:600; font-size:0.95rem; color:#0b2b3d; }
+        .consent-group input { margin-right:8px; transform:scale(1.2); }
+        .conditional-field { display:none; margin-top:0.5rem; padding-left:1rem; border-left:3px solid #1a6d8a; }
+        .conditional-field.show { display:block; }
+        .loader { display:inline-block; width:16px; height:16px; border:3px solid #fff; border-radius:50%; border-top-color:transparent; animation:spin 0.8s linear infinite; margin-right:8px; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .location-group { display:flex; gap:10px; align-items:center; }
+        .location-group input { flex:1; }
+        .locate-btn { background:#27ae60; color:white; border:none; padding:0.7rem 1.2rem; border-radius:40px; font-weight:600; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:0.2s; white-space:nowrap; }
+        .locate-btn:hover { background:#1e8449; transform:scale(0.97); }
+        .locate-btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+        .suggestion-box { background:#eaf4f9; border-radius:16px; padding:0.8rem 1.2rem; margin-top:0.5rem; border-left:4px solid #1a6d8a; display:none; }
+        .suggestion-box.show { display:block; }
+        .suggestion-box .suggestion-title { font-weight:600; color:#0b2b3d; }
+        .suggestion-box .suggestion-detail { color:#2f5a6e; margin-top:4px; }
+        .suggestion-box .suggestion-actions { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+        .suggestion-box .suggestion-actions button { background:#1a6d8a; color:white; border:none; padding:0.4rem 1rem; border-radius:40px; font-weight:600; cursor:pointer; transition:0.2s; font-size:0.8rem; }
+        .suggestion-box .suggestion-actions button:hover { background:#0e5773; }
+        .suggestion-box .suggestion-actions button.decline { background:#6c7a89; }
+        .suggestion-box .suggestion-actions button.decline:hover { background:#5a6a7a; }
+        .spinner { display:inline-block; width:14px; height:14px; border:2px solid #fff; border-radius:50%; border-top-color:transparent; animation:spin 0.6s linear infinite; }
+        .progress-bar { width:100%; height:6px; background:#e0e7ed; border-radius:10px; margin-top:8px; overflow:hidden; display:none; }
+        .progress-bar .fill { height:100%; width:0%; background:#1a6d8a; transition:width 0.3s; }
+        @media (max-width:600px) {
+            .container { padding:1rem; }
+            .header { flex-direction:column; align-items:stretch; gap:10px; }
+            .admin-link { justify-content:center; }
+            .location-group { flex-direction:column; }
+            .locate-btn { width:100%; justify-content:center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-store-alt"></i> Applicants panel</h1>
+            <a href="admin-login.html" class="admin-link"><i class="fas fa-user-shield"></i> Admin Login</a>
+        </div>
+        <div class="privacy-notice">
+            <i class="fas fa-lock"></i>
+            <h3>🔒 Your Data is Private</h3>
+            <p>Only authorized admins can view submitted applications.</p>
+        </div>
+        <div class="form-card">
+            <h2><i class="fas fa-user-plus"></i> Apply Now</h2>
+            <form id="applicantForm">
+                <div class="consent-group">
+                    <label><input type="checkbox" id="consent" required> I consent to the collection and processing of my personal information for recruitment purposes.</label>
+                    <span class="text-sm" style="color:#c0392b; display:block; margin-top:4px;">* Required</span>
+                </div>
+
+                <div class="form-group"><label>Full name <span class="required">*</span></label><input type="text" id="fullName" required></div>
+                <div class="form-group"><label>Middle name</label><input type="text" id="middleName" placeholder="(optional)"></div>
+                <div class="form-group"><label>Residential Address</label><input type="text" id="residentialAddress" placeholder="e.g. 123 Main St, Barangay, City"></div>
+                <div class="form-group"><label>Religion</label><input type="text" id="religion" placeholder="e.g. Catholic, Christian, Muslim, etc."></div>
+                
+                <div class="form-group"><label>Vaccination Status</label>
+                    <select id="vaccinationStatus">
+                        <option value="">— Select —</option>
+                        <option value="Not Vaccinated">Not Vaccinated</option>
+                        <option value="1st Dose">1st Dose</option>
+                        <option value="2nd Dose">2nd Dose</option>
+                        <option value="Fully Vaccinated">Fully Vaccinated</option>
+                    </select>
+                </div>
+
+                <div class="form-group"><label>Contact Number <span class="required">*</span></label><input type="tel" id="contactNumber" placeholder="e.g. 09123456789" required></div>
+                <div class="form-group"><label>Email Address <span class="required">*</span></label><input type="email" id="email" placeholder="e.g. applicant@email.com" required></div>
+                <div class="form-group">
+                    <label>Do you have a Viber account? <span class="required">*</span></label>
+                    <select id="hasViber" required>
+                        <option value="">— Select —</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+                <div class="conditional-field" id="viberDetails">
+                    <div class="form-group"><label>Viber Number</label><input type="tel" id="viberNumber" placeholder="e.g. 09123456789"></div>
+                </div>
+
+                <div class="form-group"><label>Civil Status <span class="required">*</span></label>
+                    <select id="civilStatus" required>
+                        <option value="">— Select —</option>
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Divorced">Divorced</option>
+                        <option value="Separated">Separated</option>
+                        <option value="Widowed">Widowed</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Are you in a Live-In Relationship? <span class="required">*</span></label>
+                    <select id="inLiveInRelationship" required>
+                        <option value="">— Select —</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Do you have children? <span class="required">*</span></label>
+                    <select id="hasChildren" required>
+                        <option value="">— Select —</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+
+                <div class="form-group"><label>Age <span class="required">*</span></label><input type="number" id="age" min="18" max="65" required></div>
+                <div class="form-group"><label>Gender <span class="required">*</span></label>
+                    <select id="gender" required>
+                        <option value="">— Select —</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Height (ft/in) <span class="required">*</span></label>
+                    <input type="text" id="height" placeholder="e.g. 5'11"" required>
+                    <span class="text-sm">Example: 5'11" or 5'11''</span>
+                </div>
+                <div class="form-group"><label>Weight (kg) <span class="required">*</span></label>
+                    <input type="number" id="weight" placeholder="e.g. 70" step="0.1" required>
+                </div>
+
+                <div class="form-group"><label>Education <span class="required">*</span></label>
+                    <select id="education">
+                        <option value="Senior High School Graduate">Senior High School Graduate</option>
+                        <option value="College Graduate">College Graduate</option>
+                        <option value="Vocational">Vocational</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Do you have work experience? <span class="required">*</span></label>
+                    <select id="hasWorkExperience" required>
+                        <option value="">— Select —</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+                <div class="conditional-field" id="workExperienceDetails">
+                    <div class="form-group">
+                        <label>Describe your work experience</label>
+                        <textarea id="workExperience" rows="3" placeholder="Please describe your previous roles, responsibilities, and duration."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-group"><label>Qualities <span class="required">*</span></label><input type="text" id="qualities" placeholder="e.g. Honest, Trustworthy" required></div>
+                <div class="form-group"><label>Communication <span class="required">*</span></label>
+                    <select id="commSkill">
+                        <option value="Excellent">Excellent</option>
+                        <option value="Good" selected>Good</option>
+                        <option value="Fair">Fair</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Desired location <span class="required">*</span></label>
+                    <div class="location-group">
+                        <input type="text" id="desiredLocation" placeholder="e.g. Manila, Cebu, Davao" required>
+                        <button type="button" class="locate-btn" id="locateBtn"><i class="fas fa-crosshairs"></i> Detect</button>
+                    </div>
+                    <span class="text-sm" id="locationStatus">Click "Detect" to find your city and nearest branch.</span>
+                    <div class="suggestion-box" id="suggestionBox">
+                        <div class="suggestion-title"><i class="fas fa-info-circle"></i> Location Suggestion</div>
+                        <div class="suggestion-detail" id="suggestionDetail"></div>
+                        <div class="suggestion-actions">
+                            <button id="acceptSuggestion">✅ Use This</button>
+                            <button class="decline" id="declineSuggestion">✖ Dismiss</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group"><label>How far is your current location from your desired city?</label><input type="text" id="distanceTime" placeholder="e.g. 5 km, 20 minutes"></div>
+                <div class="form-group"><label>Mode of transportation <span class="required">*</span></label>
+                    <select id="transportMode" required>
+                        <option value="">— Select —</option>
+                        <option value="Private vehicle">Private vehicle</option>
+                        <option value="Public transport">Public transport</option>
+                        <option value="Motorcycle / Tricycle">Motorcycle / Tricycle</option>
+                        <option value="Walking">Walking</option>
+                        <option value="Bicycle">Bicycle</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group"><label>Nearest Branch <span class="required">*</span></label>
+                    <select id="eoBranch" required>
+                        <option value="">— Select branch —</option>
+                    </select>
+                </div>
+
+                <div class="form-group"><label>Do you have a tattoo? <span class="required">*</span></label>
+                    <select id="hasTattoo" required>
+                        <option value="">— Select —</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+                <div class="conditional-field" id="tattooDetails">
+                    <div class="form-group"><label>Tattoo location</label><input type="text" id="tattooLocation" placeholder="e.g. Arm, Leg"></div>
+                    <div class="form-group"><label>Tattoo size (approx)</label><input type="text" id="tattooSize" placeholder="e.g. 5 inches"></div>
+                </div>
+
+                <div class="form-group"><label>Employment status <span class="required">*</span></label>
+                    <select id="employmentStatus" required>
+                        <option value="">— Select —</option>
+                        <option value="Employed">Employed</option>
+                        <option value="Unemployed">Unemployed</option>
+                        <option value="Self-employed">Self-employed</option>
+                        <option value="Freelance">Freelance</option>
+                        <option value="Student">Student</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="conditional-field" id="renderingDetails">
+                    <div class="form-group"><label>Currently rendering?</label>
+                        <select id="currentlyRendering">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Rendering period</label><input type="text" id="renderingPeriod" placeholder="e.g. 2 weeks"></div>
+                </div>
+
+                <div class="form-group"><label>Do you have a Certificate of Employment (COE)?</label>
+                    <select id="hasCOE">
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Resume / CV</label>
+                    <input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+                    <span class="text-sm" id="fileStatus">Upload PDF, DOC, DOCX, or image (max 4MB).</span>
+                    <div class="progress-bar" id="uploadProgress"><div class="fill" id="progressFill"></div></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Preferred requirements</label>
+                    <ol class="inline-group" style="list-style-type:decimal; padding-left:1.5rem;">
+                        <li><label><input type="checkbox" class="prefDoc" value="SSS"> SSS</label></li>
+                        <li><label><input type="checkbox" class="prefDoc" value="PhilHealth"> PhilHealth</label></li>
+                        <li><label><input type="checkbox" class="prefDoc" value="Pag-IBIG"> Pag-IBIG</label></li>
+                        <li><label><input type="checkbox" class="prefDoc" value="TIN"> TIN</label></li>
+                        <li><label><input type="checkbox" class="prefDoc" value="NBI Clearance"> NBI Clearance</label></li>
+                        <li><label><input type="checkbox" class="prefDoc" value="Police Clearance"> Police Clearance</label></li>
+                    </ol>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn" id="submitBtn">
+                        <i class="fas fa-paper-plane"></i> <span id="submitText">Submit</span>
+                    </button>
+                    <button type="reset" class="btn btn-outline">
+                        <i class="fas fa-undo-alt"></i> Clear
+                    </button>
+                </div>
+            </form>
+            <div class="success-msg" id="successMsg"><i class="fas fa-check-circle" style="font-size:1.5rem;color:#155724;"></i><h3>Submitted!</h3><p>Thank you for applying.</p></div>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "firebase/app": "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js",
+                "firebase/database": "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js",
+                "firebase/storage": "https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        // ===================== BRANCH DATA =====================
+        const omniBranches = [
+            "WM Cabuyao", "Pampanga 01", "HM Dasma / HM Imus", "Mega Magalang / Metro Angeles",
+            "Buhay na Tubig & RT Dasma", "Cabuyao / WM Sta. Rosa", "Galleria 01", "South Cebu",
+            "DASMA 01", "Calapan", "Ortigas 01", "One Ayala Mall 01", "PILA", "SAN PABLO",
+            "LANCASTER / PARGAL", "GMA 01", "Southmall", "FTI/BICUTAN", "Shopwise / Sm Sucat",
+            "Calian / Toril", "Pampanga", "Zubic", "Daet", "Eight Forbs / Mitsukushi",
+            "Buang", "Tungko Mangga", "Megamall", "Rosales", "Lucky Gold",
+            "Caloocan / Central", "Clark", "Bagio", "Marilao / Mecawayan"
+        ];
+
+        const primerBranches = [
+            "SM MEGAMALL", "KCC COTABATO", "ROBINSONS BUTUAN", "ROBINSONS MAGNOLIA",
+            "ROBINSONS MANILA", "RUSTANS MAKATI", "SM BACOLOD", "SM CEBU", "SM CUBAO",
+            "SM MAKATI", "SM MANILA", "SM NORTH EDSA", "SM SAN LAZARO", "SM CENTERPOINT",
+            "AYALA CEBU", "KCC ZAMBOANGA", "EASTWOOD", "MAGNOLIA", "SM CITY BATANGAS",
+            "SM ILOILO", "WATSONS ESTANCIA MALL", "SM DAVAO", "WATSONS ROCKWELL",
+            "WATSONS SM MALL OF ASIA", "GATEWAY", "UP TOWN CENTER", "ROBINSONS PANGASINAN",
+            "LIMKETKAI", "UPTOWN BONIFACIO", "BONIFACIO HIGH STREET", "ONE AYALA",
+            "SM MALL OF ASIA", "SM SEASIDE CEBU", "GLORIETTA 4", "GREENBELT 5",
+            "ABREEZA", "FESTIVAL MALL", "GREENHILLS MALL", "TRINOMA", "ROBINSONS ERMITA",
+            "RTSMART CENTRAL SM MEGAMALL"
+        ];
+
+        const uniqueOmni = [...new Set(omniBranches)];
+        const uniquePrimer = [...new Set(primerBranches)];
+
+        function populateBranchSelect(selectId) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            select.innerHTML = '<option value="">— Select branch —</option>';
+            const omniGroup = document.createElement('optgroup');
+            omniGroup.label = '🏢 OMNI';
+            uniqueOmni.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                omniGroup.appendChild(opt);
+            });
+            select.appendChild(omniGroup);
+            const primerGroup = document.createElement('optgroup');
+            primerGroup.label = '🌟 PRIMER';
+            uniquePrimer.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                primerGroup.appendChild(opt);
+            });
+            select.appendChild(primerGroup);
+        }
+
+        populateBranchSelect('eoBranch');
+
+        // ===================== FIREBASE SETUP =====================
+        import { initializeApp } from "firebase/app";
+        import { getDatabase, ref, push } from "firebase/database";
+        import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLAeBhKqxPrxYyTf3f81LPRoHM9242cOQ",
+            authDomain: "bcmcihr-76921.firebaseapp.com",
+            databaseURL: "https://bcmcihr-76921-default-rtdb.firebaseio.com",
+            projectId: "bcmcihr-76921",
+            storageBucket: "bcmcihr-76921.firebasestorage.app",
+            messagingSenderId: "922640594931",
+            appId: "1:922640594931:web:234b571ae7021230eac486",
+            measurementId: "G-0HYHKSHRJP"
+        };
+
+        let database = null, storage = null, firebaseReady = false;
+        try {
+            const app = initializeApp(firebaseConfig);
+            database = getDatabase(app);
+            storage = getStorage(app);
+            firebaseReady = true;
+            console.log("✅ Firebase initialized.");
+        } catch (e) {
+            console.warn("⚠️ Firebase init failed:", e.message);
+        }
+
+        const form = document.getElementById('applicantForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitText = document.getElementById('submitText');
+        const successMsg = document.getElementById('successMsg');
+        const fileInput = document.getElementById('resumeFile');
+        const fileStatus = document.getElementById('fileStatus');
+        const progressBar = document.getElementById('uploadProgress');
+        const progressFill = document.getElementById('progressFill');
+
+        // --- Branch coordinates (same as before) ---
+        const branchCoords = {
+            "WM Cabuyao": [14.2110, 121.1654],
+            "Pampanga 01": [15.1286, 120.6122],
+            "HM Dasma / HM Imus": [14.3300, 121.0900],
+            "Mega Magalang / Metro Angeles": [15.2200, 120.6650],
+            "Buhay na Tubig & RT Dasma": [14.3300, 121.0900],
+            "Cabuyao / WM Sta. Rosa": [14.3176, 121.1105],
+            "Galleria 01": [14.5895, 121.0634],
+            "South Cebu": [10.3173, 123.9054],
+            "DASMA 01": [14.3300, 121.0900],
+            "Calapan": [13.4113, 121.1802],
+            "Ortigas 01": [14.5895, 121.0634],
+            "One Ayala Mall 01": [14.5427, 121.0634],
+            "PILA": [14.4367, 121.4583],
+            "SAN PABLO": [14.0704, 121.3300],
+            "LANCASTER / PARGAL": [14.4367, 121.4583],
+            "GMA 01": [14.4355, 121.0023],
+            "Southmall": [14.4355, 121.0023],
+            "FTI/BICUTAN": [14.4891, 121.0534],
+            "Shopwise / Sm Sucat": [14.5427, 121.0634],
+            "Calian / Toril": [7.0000, 125.5000],
+            "Pampanga": [15.1286, 120.6122],
+            "Zubic": [14.5427, 121.0634],
+            "Daet": [14.1150, 122.9550],
+            "Eight Forbs / Mitsukushi": [14.5895, 121.0634],
+            "Buang": [14.5895, 121.0634],
+            "Tungko Mangga": [14.3135, 121.0634],
+            "Megamall": [14.5895, 121.0634],
+            "Rosales": [15.9275, 120.3488],
+            "Lucky Gold": [14.5895, 121.0634],
+            "Caloocan / Central": [14.6500, 121.0000],
+            "Clark": [15.1850, 120.5600],
+            "Bagio": [16.4023, 120.5960],
+            "Marilao / Mecawayan": [14.7580, 120.9480],
+            "SM MEGAMALL": [14.5895, 121.0634],
+            "KCC COTABATO": [7.2200, 124.2500],
+            "ROBINSONS BUTUAN": [8.9500, 125.5400],
+            "ROBINSONS MAGNOLIA": [14.5895, 121.0634],
+            "ROBINSONS MANILA": [14.5895, 121.0634],
+            "RUSTANS MAKATI": [14.5427, 121.0634],
+            "SM BACOLOD": [10.6670, 122.9500],
+            "SM CEBU": [10.3173, 123.9054],
+            "SM CUBAO": [14.5895, 121.0634],
+            "SM MAKATI": [14.5427, 121.0634],
+            "SM MANILA": [14.5895, 121.0634],
+            "SM NORTH EDSA": [14.3135, 121.0634],
+            "SM SAN LAZARO": [14.5895, 121.0634],
+            "SM CENTERPOINT": [14.5895, 121.0634],
+            "AYALA CEBU": [10.3173, 123.9054],
+            "KCC ZAMBOANGA": [6.9000, 122.0700],
+            "EASTWOOD": [14.5895, 121.0634],
+            "MAGNOLIA": [14.5895, 121.0634],
+            "SM CITY BATANGAS": [13.7565, 121.0584],
+            "SM ILOILO": [10.7202, 122.5621],
+            "WATSONS ESTANCIA MALL": [14.5895, 121.0634],
+            "SM DAVAO": [7.1900, 125.4550],
+            "WATSONS ROCKWELL": [14.5427, 121.0634],
+            "WATSONS SM MALL OF ASIA": [14.5427, 121.0634],
+            "GATEWAY": [14.5895, 121.0634],
+            "UP TOWN CENTER": [14.5427, 121.0634],
+            "ROBINSONS PANGASINAN": [15.9275, 120.3488],
+            "LIMKETKAI": [8.4800, 124.6500],
+            "UPTOWN BONIFACIO": [14.5427, 121.0634],
+            "BONIFACIO HIGH STREET": [14.5427, 121.0634],
+            "ONE AYALA": [14.5427, 121.0634],
+            "SM MALL OF ASIA": [14.5427, 121.0634],
+            "SM SEASIDE CEBU": [10.3173, 123.9054],
+            "GLORIETTA 4": [14.5427, 121.0634],
+            "GREENBELT 5": [14.5427, 121.0634],
+            "ABREEZA": [7.1900, 125.4550],
+            "FESTIVAL MALL": [14.5465, 121.0588],
+            "GREENHILLS MALL": [14.5895, 121.0634],
+            "TRINOMA": [14.3135, 121.0634],
+            "ROBINSONS ERMITA": [14.5895, 121.0634],
+            "RTSMART CENTRAL SM MEGAMALL": [14.5895, 121.0634]
+        };
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2)**2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        }
+
+        function findNearestBranch(lat, lng) {
+            let nearest = null, minDist = Infinity;
+            for (const [name, coords] of Object.entries(branchCoords)) {
+                const d = calculateDistance(lat, lng, coords[0], coords[1]);
+                if (d < minDist) { minDist = d; nearest = name; }
+            }
+            return { name: nearest, distance: minDist };
+        }
+
+        // --- Location detection (same as before) ---
+        const locateBtn = document.getElementById('locateBtn');
+        const locStatus = document.getElementById('locationStatus');
+        const desiredLoc = document.getElementById('desiredLocation');
+        const branchSel = document.getElementById('eoBranch');
+        const suggBox = document.getElementById('suggestionBox');
+        const suggDetail = document.getElementById('suggestionDetail');
+        const acceptSugg = document.getElementById('acceptSuggestion');
+        const declineSugg = document.getElementById('declineSuggestion');
+        let detectedCity = '', detectedBranch = '', detectedDist = 0;
+
+        locateBtn.addEventListener('click', function() {
+            if (!navigator.geolocation) {
+                locStatus.innerHTML = '<span class="text-danger">⚠️ Geolocation not supported.</span>';
+                return;
+            }
+            locateBtn.disabled = true;
+            locateBtn.innerHTML = '<span class="spinner"></span> Detecting...';
+            locStatus.innerHTML = '<span class="text-warning">⏳ Getting your location...</span>';
+            suggBox.classList.remove('show');
+
+            navigator.geolocation.getCurrentPosition(
+                function(pos) {
+                    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10&accept-language=en`)
+                        .then(r => r.json())
+                        .then(data => {
+                            const addr = data.address;
+                            const city = addr.city || addr.town || addr.village || addr.municipality || addr.state || "Unknown";
+                            detectedCity = city;
+                            const result = findNearestBranch(lat, lng);
+                            if (result && result.name) {
+                                detectedBranch = result.name;
+                                detectedDist = result.distance;
+                            } else {
+                                detectedBranch = null;
+                                detectedDist = 0;
+                            }
+                            let txt = `📍 <strong>${detectedCity}</strong>`;
+                            if (detectedBranch) {
+                                txt += `<br>🏢 Nearest branch: <strong>${detectedBranch}</strong> (${Math.round(detectedDist)} km away)`;
+                            } else {
+                                txt += `<br>⚠️ No matching branch found. You can still select manually.`;
+                            }
+                            suggDetail.innerHTML = txt;
+                            suggBox.classList.add('show');
+                            locStatus.innerHTML = '<span class="text-info">✅ Location detected. Review suggestion below.</span>';
+                        })
+                        .catch(() => {
+                            locStatus.innerHTML = '<span class="text-danger">❌ Could not detect city. Please enter manually.</span>';
+                        })
+                        .finally(() => {
+                            locateBtn.disabled = false;
+                            locateBtn.innerHTML = '<i class="fas fa-crosshairs"></i> Detect';
+                        });
+                },
+                function(err) {
+                    let msg = "Location access denied. Please enter manually.";
+                    if (err.code === 1) msg = "❌ Permission denied. Please allow location access.";
+                    else if (err.code === 2) msg = "❌ Location unavailable. Please enter manually.";
+                    else if (err.code === 3) msg = "❌ Location request timed out. Please enter manually.";
+                    locStatus.innerHTML = `<span class="text-danger">${msg}</span>`;
+                    locateBtn.disabled = false;
+                    locateBtn.innerHTML = '<i class="fas fa-crosshairs"></i> Detect';
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        });
+
+        acceptSugg.addEventListener('click', function() {
+            if (detectedCity) desiredLoc.value = detectedCity;
+            if (detectedBranch) branchSel.value = detectedBranch;
+            suggBox.classList.remove('show');
+            locStatus.innerHTML = `<span class="text-success">✅ Filled with <strong>${detectedCity}</strong>${detectedBranch ? ' and branch <strong>'+detectedBranch+'</strong>' : ''}. You can still edit.`;
+        });
+
+        declineSugg.addEventListener('click', function() {
+            suggBox.classList.remove('show');
+            locStatus.innerHTML = '<span class="text-info">Suggestion dismissed. Type manually.</span>';
+        });
+
+        // --- Conditional fields ---
+        document.getElementById('hasTattoo').addEventListener('change', function() {
+            document.getElementById('tattooDetails').classList.toggle('show', this.value === 'Yes');
+        });
+        document.getElementById('employmentStatus').addEventListener('change', function() {
+            document.getElementById('renderingDetails').classList.toggle('show', this.value === 'Employed');
+        });
+        document.getElementById('hasWorkExperience').addEventListener('change', function() {
+            document.getElementById('workExperienceDetails').classList.toggle('show', this.value === 'Yes');
+        });
+        document.getElementById('hasViber').addEventListener('change', function() {
+            document.getElementById('viberDetails').classList.toggle('show', this.value === 'Yes');
+        });
+
+        // --- File handling ---
+        let selectedFile = null;
+        document.getElementById('resumeFile').addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) { selectedFile = null; fileStatus.textContent = 'No file selected.'; return; }
+            if (file.size > 4 * 1024 * 1024) {
+                alert('File too large (max 4MB).');
+                this.value = '';
+                selectedFile = null;
+                fileStatus.textContent = '❌ Too large.';
+                return;
+            }
+            selectedFile = file;
+            fileStatus.textContent = `✅ ${file.name} (${(file.size/1024).toFixed(1)} KB) – ready.`;
+            progressBar.style.display = 'none';
+            progressFill.style.width = '0%';
+        });
+
+        async function uploadFileWithTimeout(file, timeoutMs = 30000) {
+            const filePath = 'resumes/' + Date.now() + '_' + file.name;
+            const fileRef = storageRef(storage, filePath);
+            const uploadPromise = uploadBytes(fileRef, file);
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Upload timed out after ' + timeoutMs + 'ms')), timeoutMs)
+            );
+            const snapshot = await Promise.race([uploadPromise, timeoutPromise]);
+            const downloadURL = await getDownloadURL(snapshot.ref);
+            return { name: file.name, url: downloadURL };
+        }
+
+        // --- Function to save to localStorage ---
+        function saveToLocalStorage(applicant) {
+            try {
+                let existing = localStorage.getItem('eo_applicants_data');
+                let data = existing ? JSON.parse(existing) : { applicants: [], nextId: 1 };
+                applicant.id = data.nextId++;
+                data.applicants.push(applicant);
+                localStorage.setItem('eo_applicants_data', JSON.stringify(data));
+                console.log('✅ Data saved to localStorage.');
+                return true;
+            } catch (e) {
+                console.error('❌ Error saving to localStorage:', e);
+                return false;
+            }
+        }
+
+        // --- FORM SUBMISSION (dual-write: Firebase + localStorage) ---
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const consent = document.getElementById('consent').checked;
+            const fullName = document.getElementById('fullName').value.trim();
+            const middleName = document.getElementById('middleName').value.trim();
+            const residentialAddress = document.getElementById('residentialAddress').value.trim();
+            const religion = document.getElementById('religion').value.trim();
+            const vaccinationStatus = document.getElementById('vaccinationStatus').value;
+            const contactNumber = document.getElementById('contactNumber').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const hasViber = document.getElementById('hasViber').value;
+            const viberNumber = document.getElementById('viberNumber').value.trim();
+            const civilStatus = document.getElementById('civilStatus').value;
+            const inLiveInRelationship = document.getElementById('inLiveInRelationship').value;
+            const hasChildren = document.getElementById('hasChildren').value;
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const height = document.getElementById('height').value.trim();
+            const weight = document.getElementById('weight').value;
+            const education = document.getElementById('education').value;
+            const hasWorkExp = document.getElementById('hasWorkExperience').value;
+            const workExpDesc = document.getElementById('workExperience').value.trim();
+            const qualities = document.getElementById('qualities').value.trim() || 'None';
+            const commSkill = document.getElementById('commSkill').value;
+            const desiredLocation = document.getElementById('desiredLocation').value.trim();
+            const distanceTime = document.getElementById('distanceTime').value.trim();
+            const transportMode = document.getElementById('transportMode').value;
+            const eoBranch = document.getElementById('eoBranch').value;
+            const hasTattooVal = document.getElementById('hasTattoo').value;
+            const tattooLocation = document.getElementById('tattooLocation').value.trim();
+            const tattooSize = document.getElementById('tattooSize').value.trim();
+            const employmentStatusVal = document.getElementById('employmentStatus').value;
+            const currentlyRendering = document.getElementById('currentlyRendering').value;
+            const renderingPeriod = document.getElementById('renderingPeriod').value.trim();
+            const hasCOE = document.getElementById('hasCOE').value;
+            const prefDocs = document.querySelectorAll('.prefDoc:checked');
+            const preferredDocs = Array.from(prefDocs).map(cb => cb.value);
+
+            // Validation
+            if (!consent) { alert('You must consent.'); return; }
+            if (!fullName) { alert('Enter full name.'); return; }
+            if (!contactNumber) { alert('Enter contact number.'); return; }
+            if (!email) { alert('Enter email address.'); return; }
+            if (!hasViber) { alert('Indicate if you have Viber.'); return; }
+            if (hasViber === 'Yes' && !viberNumber) { alert('Please enter your Viber number.'); return; }
+            if (!civilStatus) { alert('Select your civil status.'); return; }
+            if (!inLiveInRelationship) { alert('Indicate if you are in a Live-In relationship.'); return; }
+            if (!hasChildren) { alert('Indicate if you have children.'); return; }
+            if (!age || parseInt(age) < 18 || parseInt(age) > 65) { alert('Enter valid age (18-65).'); return; }
+            if (!gender) { alert('Select gender.'); return; }
+            if (!height) { alert('Enter your height (e.g. 5\'11").'); return; }
+            if (!weight || parseFloat(weight) <= 0) { alert('Enter a valid weight in kg.'); return; }
+            if (!hasWorkExp) { alert('Indicate if you have work experience.'); return; }
+            if (hasWorkExp === 'Yes' && !workExpDesc) { alert('Please describe your work experience.'); return; }
+            if (!qualities) { alert('Enter qualities.'); return; }
+            if (!desiredLocation) { alert('Enter desired location.'); return; }
+            if (!transportMode) { alert('Select transport mode.'); return; }
+            if (!eoBranch) { alert('Select a branch.'); return; }
+            if (!hasTattooVal) { alert('Indicate if you have a tattoo.'); return; }
+            if (hasTattooVal === 'Yes') {
+                if (!tattooLocation) { alert('Enter tattoo location.'); return; }
+                if (!tattooSize) { alert('Enter tattoo size.'); return; }
+            }
+            if (!employmentStatusVal) { alert('Select employment status.'); return; }
+
+            const applicant = {
+                consent: true,
+                fullName,
+                middleName: middleName || '',
+                residentialAddress: residentialAddress || '',
+                religion: religion || '',
+                vaccinationStatus: vaccinationStatus || '',
+                contactNumber,
+                email,
+                hasViber,
+                viberNumber: hasViber === 'Yes' ? viberNumber : '',
+                civilStatus,
+                inLiveInRelationship,
+                hasChildren,
+                age,
+                gender,
+                height,
+                weight,
+                education,
+                hasWorkExperience: hasWorkExp,
+                workExperience: hasWorkExp === 'Yes' ? workExpDesc : '',
+                qualities,
+                commSkill,
+                desiredLocation,
+                distanceTime: distanceTime || '',
+                transportMode,
+                eoBranch,
+                hasTattoo: hasTattooVal,
+                tattooLocation: hasTattooVal === 'Yes' ? tattooLocation : '',
+                tattooSize: hasTattooVal === 'Yes' ? tattooSize : '',
+                employmentStatus: employmentStatusVal,
+                currentlyRendering: employmentStatusVal === 'Employed' ? currentlyRendering : '',
+                renderingPeriod: employmentStatusVal === 'Employed' ? renderingPeriod : '',
+                hasCOE,
+                preferredDocs,
+                resume: null,
+                appliedAt: new Date().toLocaleString(),
+                qualified: 'pending',
+                notes: ''
+            };
+
+            submitBtn.disabled = true;
+            submitText.innerHTML = '<span class="loader"></span> Submitting...';
+
+            // --- File upload ---
+            const file = fileInput.files[0];
+            if (file && firebaseReady && storage) {
+                progressBar.style.display = 'block';
+                progressFill.style.width = '0%';
+                try {
+                    const result = await uploadFileWithTimeout(file, 30000);
+                    applicant.resume = result;
+                    progressFill.style.width = '100%';
+                    fileStatus.textContent = `✅ Uploaded: ${result.name}`;
+                    setTimeout(() => { progressBar.style.display = 'none'; }, 500);
+                } catch (err) {
+                    progressBar.style.display = 'none';
+                    console.warn('File upload failed:', err);
+                    if (confirm(`File upload failed (${err.message}). Attach as base64?`)) {
+                        try {
+                            const reader = new FileReader();
+                            const dataURL = await new Promise((resolve, reject) => {
+                                reader.onload = (e) => resolve(e.target.result);
+                                reader.onerror = (e) => reject(e.target.error);
+                                reader.readAsDataURL(file);
+                            });
+                            applicant.resume = { name: file.name, type: file.type, dataURL: dataURL };
+                            fileStatus.textContent = `⚠️ Attached as base64 (${file.name})`;
+                        } catch (readErr) {
+                            alert('Could not read file: ' + readErr.message);
+                        }
+                    } else {
+                        fileStatus.textContent = `⚠️ Skipped resume upload.`;
+                    }
+                }
+            } else if (file && !firebaseReady) {
+                try {
+                    const reader = new FileReader();
+                    const dataURL = await new Promise((resolve, reject) => {
+                        reader.onload = (e) => resolve(e.target.result);
+                        reader.onerror = (e) => reject(e.target.error);
+                        reader.readAsDataURL(file);
+                    });
+                    applicant.resume = { name: file.name, type: file.type, dataURL: dataURL };
+                    fileStatus.textContent = `✅ Attached as base64 (${file.name})`;
+                } catch (readErr) {
+                    alert('Could not read file: ' + readErr.message);
+                }
+            }
+
+            // --- SAVE TO BOTH FIREBASE AND LOCALSTORAGE (DUAL-WRITE) ---
+            let firebaseSuccess = false;
+            let localStorageSuccess = false;
+
+            // 1. Save to Firebase (if available)
+            try {
+                if (firebaseReady && database) {
+                    await push(ref(database, 'applicants'), applicant);
+                    firebaseSuccess = true;
+                    console.log('✅ Data saved to Firebase.');
+                } else {
+                    console.warn('⚠️ Firebase not available, skipping Firebase save.');
+                }
+            } catch (error) {
+                console.error('❌ Firebase save error:', error);
+                alert('⚠️ Firebase save failed: ' + error.message + '. Data will still be saved locally.');
+            }
+
+            // 2. Save to localStorage (always – as backup)
+            try {
+                localStorageSuccess = saveToLocalStorage(applicant);
+                console.log('✅ Data saved to localStorage (backup).');
+            } catch (error) {
+                console.error('❌ localStorage save error:', error);
+                alert('❌ Error saving locally: ' + error.message);
+            }
+
+            // 3. Show success if at least one method worked
+            if (firebaseSuccess || localStorageSuccess) {
+                showSuccessAndReset();
+            } else {
+                alert('❌ Failed to save data. Please check your connection and try again.');
+                submitBtn.disabled = false;
+                submitText.textContent = 'Submit';
+            }
+
+            function showSuccessAndReset() {
+                successMsg.classList.add('visible');
+                form.reset();
+                fileInput.value = '';
+                fileStatus.textContent = 'No file selected.';
+                document.getElementById('tattooDetails').classList.remove('show');
+                document.getElementById('renderingDetails').classList.remove('show');
+                document.getElementById('workExperienceDetails').classList.remove('show');
+                document.getElementById('viberDetails').classList.remove('show');
+                document.getElementById('hasTattoo').value = '';
+                document.getElementById('employmentStatus').value = '';
+                document.getElementById('hasWorkExperience').value = '';
+                document.getElementById('hasViber').value = '';
+                document.getElementById('consent').checked = false;
+                progressBar.style.display = 'none';
+                progressFill.style.width = '0%';
+                submitBtn.disabled = false;
+                submitText.textContent = 'Submit';
+                setTimeout(() => successMsg.classList.remove('visible'), 5000);
+                successMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
+        console.log('✅ Form ready – data saved to both Firebase and localStorage.');
+    </script>
+</body>
+</html>

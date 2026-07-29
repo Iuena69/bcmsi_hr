@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <title>HR Recruitment · Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,sans-serif; }
+        body { background:#f4f7fc; padding:2rem 1.5rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+        .container { max-width:1400px; width:100%; background:white; border-radius:32px; box-shadow:0 20px 40px -12px rgba(0,20,30,0.25); padding:2rem; }
+        .header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; border-bottom:3px solid #eef3f8; padding-bottom:0.75rem; margin-bottom:2rem; }
+        h1 { font-size:2rem; font-weight:700; color:#0b2b3d; display:flex; align-items:center; gap:12px; }
+        h1 i { color:#1a6d8a; font-size:1.8rem; }
+        .header-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+        .admin-badge { background:#27ae60; color:white; padding:0.3rem 1.2rem; border-radius:40px; font-weight:700; text-transform:uppercase; font-size:0.8rem; }
+        .logout-btn { background:#c0392b; color:white; border:none; padding:0.6rem 1.4rem; border-radius:40px; font-weight:600; font-size:0.9rem; cursor:pointer; display:inline-flex; align-items:center; gap:10px; transition:0.2s; }
+        .logout-btn:hover { background:#a93226; transform:scale(0.97); }
+        .back-link { background:#6c7a89; color:white; padding:0.5rem 1.2rem; border-radius:40px; text-decoration:none; font-weight:600; font-size:0.85rem; display:inline-flex; align-items:center; gap:8px; transition:0.2s; }
+        .back-link:hover { background:#5a6a7a; transform:scale(0.97); }
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:1rem; margin-bottom:2rem; }
+        .stat-card { background:#f9fcff; border:1px solid #e2edf5; border-radius:16px; padding:1.2rem; text-align:center; }
+        .stat-card .number { font-size:2rem; font-weight:700; color:#1a6d8a; }
+        .stat-card .label { font-size:0.8rem; color:#5a7e91; text-transform:uppercase; margin-top:4px; }
+        .table-section { background:#f9fcff; border-radius:24px; padding:1.5rem 1.2rem; border:1px solid #e2edf5; }
+        .table-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:1.2rem; }
+        .table-header h2 { font-size:1.3rem; color:#134b61; display:flex; align-items:center; gap:10px; }
+        .badge-count { background:#1f7c9c; color:white; padding:0.2rem 0.9rem; border-radius:40px; font-weight:600; font-size:0.9rem; }
+        .delete-all { background:#c0392b; color:white; border:none; padding:0.5rem 1.2rem; border-radius:40px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:0.2s; }
+        .delete-all:hover { background:#a93226; transform:scale(0.97); }
+        .table-wrapper { overflow-x:auto; border-radius:18px; background:white; box-shadow:0 4px 12px rgba(0,20,30,0.04); }
+        table { width:100%; border-collapse:collapse; font-size:0.78rem; min-width:2100px; }
+        th { background:#e3eef6; color:#123f52; font-weight:600; padding:0.8rem 0.4rem; text-align:left; white-space:nowrap; }
+        td { padding:0.6rem 0.4rem; border-bottom:1px solid #e3edf5; vertical-align:middle; }
+        tr:last-child td { border-bottom:none; }
+        .no-data { text-align:center; padding:2rem 0; color:#7d9aa9; font-style:italic; }
+        .action-icon { cursor:pointer; margin:0 3px; transition:0.15s; font-size:1rem; display:inline-block; }
+        .action-icon.edit { color:#1f7c9c; }
+        .action-icon.edit:hover { color:#0e5773; transform:scale(1.15); }
+        .action-icon.delete { color:#b13e3e; }
+        .action-icon.delete:hover { color:#922b2b; transform:scale(1.15); }
+        .resume-link { color:#1a6d8a; background:#e8f0f6; padding:2px 10px; border-radius:20px; display:inline-block; cursor:pointer; border:none; font-size:0.7rem; }
+        .resume-link:hover { background:#d0e2ee; }
+        .resume-link i { margin-right:4px; }
+        .last-updated { font-size:0.75rem; color:#5a7e91; text-align:right; margin-top:0.5rem; }
+        .qualified-badge { display:inline-block; padding:2px 10px; border-radius:20px; font-size:0.65rem; font-weight:700; }
+        .qualified-badge.qualified { background:#d4edda; color:#155724; }
+        .qualified-badge.unqualified { background:#f8d7da; color:#721c24; }
+        .qualified-badge.pending { background:#fff3cd; color:#856404; }
+        .btn-small { padding:2px 8px; border-radius:20px; font-size:0.65rem; font-weight:600; border:none; cursor:pointer; margin:1px; }
+        .btn-qualified { background:#27ae60; color:white; }
+        .btn-qualified:hover { background:#1e8449; }
+        .btn-unqualified { background:#c0392b; color:white; }
+        .btn-unqualified:hover { background:#a93226; }
+        .btn-pending { background:#f39c12; color:white; }
+        .btn-pending:hover { background:#d68910; }
+        .btn-notes { background:#1a6d8a; color:white; }
+        .btn-notes:hover { background:#0e5773; }
+        .filter-bar { display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; }
+        .filter-btn { padding:0.4rem 1.2rem; border-radius:40px; border:2px solid #d3e0e9; background:white; cursor:pointer; font-weight:600; font-size:0.85rem; transition:0.2s; }
+        .filter-btn.active { background:#1a6d8a; color:white; border-color:#1a6d8a; }
+        .filter-btn:hover { background:#e3f0f7; }
+        .filter-btn.active:hover { background:#0e5773; }
+        .pagination { display:flex; justify-content:center; align-items:center; gap:0.5rem; margin-top:1.5rem; flex-wrap:wrap; }
+        .pagination button { padding:0.4rem 1rem; border-radius:40px; border:2px solid #d3e0e9; background:white; cursor:pointer; font-weight:600; transition:0.2s; }
+        .pagination button:hover:not(:disabled) { background:#e3f0f7; }
+        .pagination button:disabled { opacity:0.5; cursor:not-allowed; }
+        .pagination .page-info { font-weight:600; color:#2f5a6e; padding:0.4rem 1rem; }
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center; }
+        .modal.active { display:flex; }
+        .modal-box { background:white; border-radius:32px; padding:2rem; max-width:800px; width:95%; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3); animation:slideDown 0.3s; }
+        .modal-header { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eef3f8; padding-bottom:1rem; margin-bottom:1.5rem; }
+        .modal-header h3 { color:#0b2b3d; display:flex; align-items:center; gap:10px; }
+        .modal-close { font-size:2rem; font-weight:700; color:#7d9aa9; cursor:pointer; background:none; border:none; transition:0.2s; }
+        .modal-close:hover { color:#c0392b; transform:rotate(90deg); }
+        .resume-preview .field { display:flex; padding:0.5rem 0; border-bottom:1px solid #eef3f8; }
+        .resume-preview .field:last-child { border-bottom:none; }
+        .resume-preview .label { font-weight:600; color:#2f5a6e; width:130px; flex-shrink:0; }
+        .resume-preview .value { color:#1b2d3a; }
+        .resume-file-display { background:#f8fafc; border-radius:12px; padding:1rem; margin-top:1rem; text-align:center; border:1px solid #e2edf5; }
+        .resume-file-display iframe { width:100%; height:450px; border:none; border-radius:12px; }
+        .resume-file-display img { max-width:100%; max-height:450px; border-radius:12px; }
+        .resume-file-display .file-placeholder { padding:2rem; color:#5a7e91; }
+        .resume-file-display .file-placeholder i { font-size:3rem; color:#1a6d8a; display:block; margin-bottom:0.5rem; }
+        .download-btn { background:#1a6d8a; color:white; border:none; padding:0.5rem 1.2rem; border-radius:40px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:0.2s; margin-top:0.5rem; }
+        .download-btn:hover { background:#0e5773; transform:scale(0.97); }
+        .edit-form .form-group { margin-bottom:1.2rem; }
+        .edit-form .form-group label { display:block; font-weight:600; font-size:0.85rem; text-transform:uppercase; color:#2f5a6e; margin-bottom:5px; }
+        .edit-form .form-group input, .edit-form .form-group select, .edit-form .form-group textarea { width:100%; padding:0.7rem 1rem; border:1px solid #d3e0e9; border-radius:16px; font-size:0.95rem; background:white; transition:0.2s; }
+        .edit-form .form-group textarea { min-height:80px; resize:vertical; }
+        .edit-form .form-group input:focus, .edit-form .form-group select:focus, .edit-form .form-group textarea:focus { outline:2px solid #1f7c9c; border-color:transparent; box-shadow:0 0 0 3px rgba(31,124,156,0.2); }
+        .edit-form .inline-group { display:flex; flex-wrap:wrap; gap:0.8rem 1.2rem; background:#eef5fa; padding:0.8rem 1.2rem; border-radius:20px; margin-top:0.2rem; }
+        .edit-form .inline-group label { display:flex; align-items:center; gap:6px; font-weight:500; font-size:0.9rem; color:#1b4d62; text-transform:none; }
+        .edit-form .inline-group input[type="checkbox"] { width:18px; height:18px; accent-color:#1f7c9c; }
+        .edit-form .btn-save { background:#27ae60; color:white; border:none; padding:0.8rem 1.8rem; border-radius:40px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:10px; transition:0.2s; margin-top:0.5rem; }
+        .edit-form .btn-save:hover { background:#1e8449; transform:scale(0.97); }
+        .edit-form .btn-cancel { background:#6c7a89; color:white; border:none; padding:0.8rem 1.8rem; border-radius:40px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:10px; transition:0.2s; margin-top:0.5rem; }
+        .edit-form .btn-cancel:hover { background:#5a6a7a; transform:scale(0.97); }
+        .edit-form .btn-group { display:flex; gap:10px; flex-wrap:wrap; }
+        .notes-content textarea { width:100%; padding:0.7rem 1rem; border:1px solid #d3e0e9; border-radius:16px; font-size:0.95rem; background:white; transition:0.2s; resize:vertical; min-height:120px; }
+        .notes-content textarea:focus { outline:2px solid #1f7c9c; border-color:transparent; box-shadow:0 0 0 3px rgba(31,124,156,0.2); }
+        .notes-content .btn-group { display:flex; gap:10px; flex-wrap:wrap; }
+        .notes-content .btn-group .btn-save, .notes-content .btn-group .btn-cancel { flex:1; }
+        @keyframes slideDown { from { transform:translateY(-30px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+        @media (max-width:600px) {
+            .container { padding:1rem; }
+            .header { flex-direction:column; align-items:stretch; gap:10px; }
+            .header-actions { flex-direction:column; align-items:stretch; }
+            .stats { grid-template-columns:1fr 1fr; }
+            .resume-preview .field { flex-direction:column; }
+            .resume-preview .label { width:auto; }
+            .resume-file-display iframe { height:250px; }
+            .modal-box { padding:1rem; }
+            .filter-bar { gap:0.3rem; }
+            .filter-btn { font-size:0.75rem; padding:0.3rem 0.8rem; }
+            .pagination { gap:0.3rem; }
+            .pagination button { padding:0.3rem 0.8rem; font-size:0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-user-shield"></i> Admin Panel</h1>
+            <div class="header-actions">
+                <span class="admin-badge">Secure</span>
+                <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Site</a>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat-card"><div class="number" id="totalApps">0</div><div class="label">Total</div></div>
+            <div class="stat-card"><div class="number" id="withResume">0</div><div class="label">With Resume</div></div>
+            <div class="stat-card"><div class="number" id="avgAge">0</div><div class="label">Avg Age</div></div>
+            <div class="stat-card"><div class="number" id="qualifiedCount">0</div><div class="label">Qualified</div></div>
+            <div class="stat-card"><div class="number" id="unqualifiedCount">0</div><div class="label">Unqualified</div></div>
+        </div>
+        <div class="table-section">
+            <div class="table-header">
+                <h2><i class="fas fa-users"></i> Applicants</h2>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="badge-count" id="applicantCount">0</span>
+                    <button class="delete-all" id="deleteAllBtn"><i class="fas fa-trash"></i> Delete All</button>
+                    <button class="delete-all" style="background:#f39c12;" id="refreshBtn"><i class="fas fa-sync"></i> Sync Data</button>
+                </div>
+            </div>
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="qualified">✅ Qualified</button>
+                <button class="filter-btn" data-filter="unqualified">❌ Unqualified</button>
+                <button class="filter-btn" data-filter="pending">⏳ Pending</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Consent</th>
+                            <th>Name</th>
+                            <th>Middle</th>
+                            <th>Address</th>
+                            <th>Religion</th>
+                            <th>Vax Status</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Viber</th>
+                            <th>Viber #</th>
+                            <th>Civil</th>
+                            <th>Live-In</th>
+                            <th>Children</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Height</th>
+                            <th>Weight</th>
+                            <th>Education</th>
+                            <th>Work Exp.</th>
+                            <th>Qualities</th>
+                            <th>Comm.</th>
+                            <th>Location</th>
+                            <th>Distance</th>
+                            <th>Transport</th>
+                            <th>Branch</th>
+                            <th>Tattoo</th>
+                            <th>Employment</th>
+                            <th>Rendering</th>
+                            <th>Rend. Period</th>
+                            <th>COE</th>
+                            <th>Resume</th>
+                            <th>Applied</th>
+                            <th>Qualified</th>
+                            <th>Notes</th>
+                            <th>Pref. Req.</th>
+                            <th style="text-align:center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"><tr><td colspan="37" class="no-data">Loading applicants...</td></tr></tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                <button id="prevPage" disabled><i class="fas fa-chevron-left"></i> Previous</button>
+                <span class="page-info" id="pageInfo">Page 1</span>
+                <button id="nextPage">Next <i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="last-updated" id="lastUpdated">Last updated: Just now</div>
+        </div>
+    </div>
+
+    <!-- Resume Modal, Edit Modal, Notes Modal – same as before -->
+    <div class="modal" id="resumeModal"><div class="modal-box"><div class="modal-header"><h3><i class="fas fa-file-pdf" style="color:#1a6d8a;"></i> Resume</h3><button class="modal-close" id="modalClose">&times;</button></div><div id="resumePreview"></div></div></div>
+
+    <div class="modal" id="editModal">
+        <div class="modal-box">
+            <div class="modal-header"><h3><i class="fas fa-edit" style="color:#1f7c9c;"></i> Edit Applicant</h3><button class="modal-close" id="editModalClose">&times;</button></div>
+            <form id="editForm" class="edit-form">
+                <input type="hidden" id="editKey" />
+                <div class="form-group"><label>Full name *</label><input type="text" id="editFullName" required /></div>
+                <div class="form-group"><label>Middle name</label><input type="text" id="editMiddleName" /></div>
+                <div class="form-group"><label>Residential Address</label><input type="text" id="editResidentialAddress" /></div>
+                <div class="form-group"><label>Religion</label><input type="text" id="editReligion" placeholder="e.g. Catholic, Christian, Muslim" /></div>
+                <div class="form-group"><label>Vaccination Status</label>
+                    <select id="editVaccinationStatus">
+                        <option value="">— Select —</option>
+                        <option value="Not Vaccinated">Not Vaccinated</option>
+                        <option value="1st Dose">1st Dose</option>
+                        <option value="2nd Dose">2nd Dose</option>
+                        <option value="Fully Vaccinated">Fully Vaccinated</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Contact Number *</label><input type="tel" id="editContactNumber" required /></div>
+                <div class="form-group"><label>Email *</label><input type="email" id="editEmail" required /></div>
+                <div class="form-group"><label>Has Viber? *</label>
+                    <select id="editHasViber">
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div id="editViberDetails">
+                    <div class="form-group"><label>Viber Number</label><input type="tel" id="editViberNumber" /></div>
+                </div>
+                <div class="form-group"><label>Civil Status *</label>
+                    <select id="editCivilStatus">
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Divorced">Divorced</option>
+                        <option value="Separated">Separated</option>
+                        <option value="Widowed">Widowed</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>In Live-In Relationship? *</label>
+                    <select id="editInLiveInRelationship">
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Has Children? *</label>
+                    <select id="editHasChildren">
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Age *</label><input type="number" id="editAge" min="18" max="65" required /></div>
+                <div class="form-group"><label>Gender *</label><select id="editGender"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option><option value="Prefer not to say">Prefer not to say</option></select></div>
+                <div class="form-group"><label>Height (ft/in) *</label><input type="text" id="editHeight" required /></div>
+                <div class="form-group"><label>Weight (kg) *</label><input type="number" id="editWeight" step="0.1" required /></div>
+                <div class="form-group"><label>Education *</label><select id="editEducation"><option value="Senior High School Graduate">Senior High School Graduate</option><option value="College Graduate">College Graduate</option><option value="Vocational">Vocational</option><option value="Other">Other</option></select></div>
+                <div class="form-group"><label>Has work experience? *</label>
+                    <select id="editHasWorkExperience">
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div id="editWorkExperienceDetails">
+                    <div class="form-group"><label>Work experience description</label><textarea id="editWorkExperienceDesc" rows="3"></textarea></div>
+                </div>
+                <div class="form-group"><label>Qualities *</label><input type="text" id="editQualities" required /></div>
+                <div class="form-group"><label>Communication *</label><select id="editCommSkill"><option value="Excellent">Excellent</option><option value="Good">Good</option><option value="Fair">Fair</option></select></div>
+                <div class="form-group"><label>Desired location *</label><input type="text" id="editDesiredLocation" required /></div>
+                <div class="form-group"><label>Distance/Time</label><input type="text" id="editDistanceTime" /></div>
+                <div class="form-group"><label>Transport *</label><select id="editTransportMode"><option value="Private vehicle">Private vehicle</option><option value="Public transport">Public transport</option><option value="Motorcycle / Tricycle">Motorcycle / Tricycle</option><option value="Walking">Walking</option><option value="Bicycle">Bicycle</option><option value="Other">Other</option></select></div>
+                <div class="form-group"><label>Nearest Branch *</label>
+                    <select id="editEoBranch" required>
+                        <option value="">— Select branch —</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Has tattoo?</label><select id="editHasTattoo"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+                <div id="editTattooDetails">
+                    <div class="form-group"><label>Tattoo location</label><input type="text" id="editTattooLocation" /></div>
+                    <div class="form-group"><label>Tattoo size</label><input type="text" id="editTattooSize" /></div>
+                </div>
+                <div class="form-group"><label>Employment status *</label><select id="editEmploymentStatus"><option value="Employed">Employed</option><option value="Unemployed">Unemployed</option><option value="Self-employed">Self-employed</option><option value="Freelance">Freelance</option><option value="Student">Student</option><option value="Other">Other</option></select></div>
+                <div id="editRenderingDetails">
+                    <div class="form-group"><label>Currently rendering?</label><select id="editCurrentlyRendering"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+                    <div class="form-group"><label>Rendering period</label><input type="text" id="editRenderingPeriod" /></div>
+                </div>
+                <div class="form-group"><label>Have COE?</label><select id="editHasCOE"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+                <div class="form-group"><label>Preferred requirements</label><ol class="inline-group" style="list-style-type:decimal;padding-left:1.5rem;"><li><label><input type="checkbox" class="editPrefDoc" value="SSS"> SSS</label></li><li><label><input type="checkbox" class="editPrefDoc" value="PhilHealth"> PhilHealth</label></li><li><label><input type="checkbox" class="editPrefDoc" value="Pag-IBIG"> Pag-IBIG</label></li><li><label><input type="checkbox" class="editPrefDoc" value="TIN"> TIN</label></li><li><label><input type="checkbox" class="editPrefDoc" value="NBI Clearance"> NBI Clearance</label></li><li><label><input type="checkbox" class="editPrefDoc" value="Police Clearance"> Police Clearance</label></li></ol></div>
+                <div class="form-group"><label>Qualified status</label><select id="editQualified"><option value="pending">Pending</option><option value="qualified">Qualified</option><option value="unqualified">Unqualified</option></select></div>
+                <div class="form-group"><label>Notes</label><textarea id="editNotes" rows="4"></textarea></div>
+                <div class="btn-group">
+                    <button type="submit" class="btn-save"><i class="fas fa-save"></i> Save</button>
+                    <button type="button" class="btn-cancel" id="editCancelBtn"><i class="fas fa-times"></i> Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="notesModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-sticky-note" style="color:#1a6d8a;"></i> Notes for <span id="notesApplicantName"></span></h3>
+                <button class="modal-close" id="notesModalClose">&times;</button>
+            </div>
+            <div class="notes-content">
+                <textarea id="notesTextarea" rows="6" placeholder="Enter notes about this applicant..."></textarea>
+                <div class="btn-group">
+                    <button class="btn-save" id="notesSaveBtn"><i class="fas fa-save"></i> Save Notes</button>
+                    <button class="btn-cancel" id="notesCancelBtn"><i class="fas fa-times"></i> Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "firebase/app": "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js",
+                "firebase/database": "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        // --- BRANCH DATA (same as index.html) ---
+        const omniBranches = [
+            "WM Cabuyao", "Pampanga 01", "HM Dasma / HM Imus", "Mega Magalang / Metro Angeles",
+            "Buhay na Tubig & RT Dasma", "Cabuyao / WM Sta. Rosa", "Galleria 01", "South Cebu",
+            "DASMA 01", "Calapan", "Ortigas 01", "One Ayala Mall 01", "PILA", "SAN PABLO",
+            "LANCASTER / PARGAL", "GMA 01", "Southmall", "FTI/BICUTAN", "Shopwise / Sm Sucat",
+            "Calian / Toril", "Pampanga", "Zubic", "Daet", "Eight Forbs / Mitsukushi",
+            "Buang", "Tungko Mangga", "Megamall", "Rosales", "Lucky Gold",
+            "Caloocan / Central", "Clark", "Bagio", "Marilao / Mecawayan"
+        ];
+
+        const primerBranches = [
+            "SM MEGAMALL", "KCC COTABATO", "ROBINSONS BUTUAN", "ROBINSONS MAGNOLIA",
+            "ROBINSONS MANILA", "RUSTANS MAKATI", "SM BACOLOD", "SM CEBU", "SM CUBAO",
+            "SM MAKATI", "SM MANILA", "SM NORTH EDSA", "SM SAN LAZARO", "SM CENTERPOINT",
+            "AYALA CEBU", "KCC ZAMBOANGA", "EASTWOOD", "MAGNOLIA", "SM CITY BATANGAS",
+            "SM ILOILO", "WATSONS ESTANCIA MALL", "SM DAVAO", "WATSONS ROCKWELL",
+            "WATSONS SM MALL OF ASIA", "GATEWAY", "UP TOWN CENTER", "ROBINSONS PANGASINAN",
+            "LIMKETKAI", "UPTOWN BONIFACIO", "BONIFACIO HIGH STREET", "ONE AYALA",
+            "SM MALL OF ASIA", "SM SEASIDE CEBU", "GLORIETTA 4", "GREENBELT 5",
+            "ABREEZA", "FESTIVAL MALL", "GREENHILLS MALL", "TRINOMA", "ROBINSONS ERMITA",
+            "RTSMART CENTRAL SM MEGAMALL"
+        ];
+
+        const uniqueOmni = [...new Set(omniBranches)];
+        const uniquePrimer = [...new Set(primerBranches)];
+
+        function populateBranchSelect(selectId) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            select.innerHTML = '<option value="">— Select branch —</option>';
+            const omniGroup = document.createElement('optgroup');
+            omniGroup.label = '🏢 OMNI';
+            uniqueOmni.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                omniGroup.appendChild(opt);
+            });
+            select.appendChild(omniGroup);
+            const primerGroup = document.createElement('optgroup');
+            primerGroup.label = '🌟 PRIMER';
+            uniquePrimer.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                primerGroup.appendChild(opt);
+            });
+            select.appendChild(primerGroup);
+        }
+
+        populateBranchSelect('editEoBranch');
+
+        // ===================== FIREBASE SETUP =====================
+        import { initializeApp } from "firebase/app";
+        import { getDatabase, ref, onChildAdded, onChildChanged, onChildRemoved, update, remove, get } from "firebase/database";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLAeBhKqxPrxYyTf3f81LPRoHM9242cOQ",
+            authDomain: "bcmcihr-76921.firebaseapp.com",
+            databaseURL: "https://bcmcihr-76921-default-rtdb.firebaseio.com",
+            projectId: "bcmcihr-76921",
+            storageBucket: "bcmcihr-76921.firebasestorage.app",
+            messagingSenderId: "922640594931",
+            appId: "1:922640594931:web:234b571ae7021230eac486",
+            measurementId: "G-0HYHKSHRJP"
+        };
+
+        let database = null, firebaseReady = false;
+        try {
+            const app = initializeApp(firebaseConfig);
+            database = getDatabase(app);
+            firebaseReady = true;
+            console.log("✅ Firebase initialized.");
+        } catch (e) {
+            console.warn("⚠️ Firebase init failed:", e.message);
+        }
+
+        if (localStorage.getItem('eo_admin_logged_in') !== 'true') {
+            window.location.replace('admin-login.html');
+        }
+
+        let applicants = {};
+        let currentFilter = 'all';
+        let currentPage = 1;
+        const pageSize = 25;
+        let dataLoaded = false;
+
+        const tableBody = document.getElementById('tableBody');
+        const totalAppsEl = document.getElementById('totalApps');
+        const withResumeEl = document.getElementById('withResume');
+        const avgAgeEl = document.getElementById('avgAge');
+        const qualifiedCountEl = document.getElementById('qualifiedCount');
+        const unqualifiedCountEl = document.getElementById('unqualifiedCount');
+        const lastUpdatedEl = document.getElementById('lastUpdated');
+        const applicantCountEl = document.getElementById('applicantCount');
+
+        // --- localStorage helpers ---
+        function saveToLocalStorage() {
+            try {
+                const appArray = Object.values(applicants);
+                const data = { applicants: appArray, nextId: appArray.length + 1 };
+                localStorage.setItem('eo_applicants_data', JSON.stringify(data));
+                console.log('✅ Saved to localStorage: ' + appArray.length + ' applicants.');
+                return true;
+            } catch (e) {
+                console.warn('⚠️ Error saving to localStorage:', e);
+                return false;
+            }
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem('eo_applicants_data');
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    if (data && data.applicants && data.applicants.length > 0) {
+                        data.applicants.forEach((app, index) => {
+                            const key = app.id ? 'app_' + app.id : 'local_' + (index + 1);
+                            if (!applicants[key]) {
+                                applicants[key] = app;
+                                if (!applicants[key].qualified) applicants[key].qualified = 'pending';
+                            }
+                        });
+                        console.log('✅ Loaded ' + data.applicants.length + ' applicants from localStorage.');
+                        return true;
+                    }
+                }
+                return false;
+            } catch (e) {
+                console.warn('⚠️ Error loading from localStorage:', e);
+                return false;
+            }
+        }
+
+        // --- Merge Firebase data into applicants (preserve existing) ---
+        function mergeFirebaseData(firebaseData) {
+            if (!firebaseData || typeof firebaseData !== 'object') return;
+            let count = 0;
+            for (const key in firebaseData) {
+                if (!applicants[key]) {
+                    applicants[key] = firebaseData[key];
+                    if (!applicants[key].qualified) applicants[key].qualified = 'pending';
+                    count++;
+                }
+            }
+            if (count > 0) console.log('✅ Merged ' + count + ' new applicants from Firebase.');
+            return count;
+        }
+
+        // --- render functions ---
+        function getFilteredKeys() {
+            const keys = Object.keys(applicants);
+            if (currentFilter === 'all') return keys;
+            return keys.filter(key => applicants[key].qualified === currentFilter);
+        }
+
+        function getPaginatedKeys() {
+            const filtered = getFilteredKeys();
+            const start = (currentPage - 1) * pageSize;
+            return filtered.slice(start, start + pageSize);
+        }
+
+        function getTotalPages() {
+            const filtered = getFilteredKeys();
+            return Math.ceil(filtered.length / pageSize) || 1;
+        }
+
+        function renderTable() {
+            const pageKeys = getPaginatedKeys();
+            const totalKeys = getFilteredKeys().length;
+
+            if (totalKeys === 0) {
+                tableBody.innerHTML = '<tr><td colspan="37" class="no-data">No applicants yet.</td></tr>';
+                applicantCountEl.textContent = Object.keys(applicants).length;
+                updatePagination();
+                updateStats();
+                return;
+            }
+
+            let html = '';
+            const startIndex = (currentPage - 1) * pageSize;
+            pageKeys.forEach((key, index) => {
+                const app = applicants[key];
+                const globalIndex = startIndex + index + 1;
+                const consentDisplay = app.consent ? '✅' : '❌';
+                const hasResume = app.resume && (app.resume.url || app.resume.dataURL);
+                const resumeDisplay = hasResume ? `<button class="resume-link" data-key="${key}"><i class="fas fa-file-pdf"></i> View</button>` : '—';
+                const status = app.qualified || 'pending';
+                let badge = '';
+                if (status === 'qualified') badge = '<span class="qualified-badge qualified">Qualified</span>';
+                else if (status === 'unqualified') badge = '<span class="qualified-badge unqualified">Unqualified</span>';
+                else badge = '<span class="qualified-badge pending">Pending</span>';
+
+                const workExpDisplay = app.hasWorkExperience === 'Yes' ? (app.workExperience ? app.workExperience.substring(0,20) + (app.workExperience.length > 20 ? '…' : '') : 'Yes') : 'None';
+                const viberDisplay = app.hasViber === 'Yes' ? (app.viberNumber || 'Yes') : 'No';
+                const viberNumDisplay = app.hasViber === 'Yes' ? (app.viberNumber || '—') : '—';
+                const notesButton = `<button class="btn-small btn-notes" data-key="${key}" title="View/Edit Notes"><i class="fas fa-sticky-note"></i> ${app.notes ? '📝' : ''}</button>`;
+                const prefDocs = (app.preferredDocs && app.preferredDocs.length) ? app.preferredDocs.join(', ') : '—';
+                const coeDisplay = app.hasCOE || 'No';
+
+                html += `<tr>
+                    <td>${globalIndex}</td>
+                    <td>${consentDisplay}</td>
+                    <td><strong>${app.fullName || 'N/A'}</strong></td>
+                    <td>${app.middleName || '—'}</td>
+                    <td>${app.residentialAddress || '—'}</td>
+                    <td>${app.religion || '—'}</td>
+                    <td>${app.vaccinationStatus || '—'}</td>
+                    <td>${app.contactNumber || '—'}</td>
+                    <td>${app.email || '—'}</td>
+                    <td>${viberDisplay}</td>
+                    <td>${viberNumDisplay}</td>
+                    <td>${app.civilStatus || '—'}</td>
+                    <td>${app.inLiveInRelationship || '—'}</td>
+                    <td>${app.hasChildren || '—'}</td>
+                    <td>${app.age || '—'}</td>
+                    <td>${app.gender || '—'}</td>
+                    <td>${app.height || '—'}</td>
+                    <td>${app.weight || '—'}</td>
+                    <td>${app.education || '—'}</td>
+                    <td>${workExpDisplay}</td>
+                    <td>${app.qualities || '—'}</td>
+                    <td>${app.commSkill || '—'}</td>
+                    <td>${app.desiredLocation || '—'}</td>
+                    <td>${app.distanceTime || '—'}</td>
+                    <td>${app.transportMode || '—'}</td>
+                    <td>${app.eoBranch || '—'}</td>
+                    <td>${app.hasTattoo === 'Yes' ? 'Yes' : 'No'}${app.tattooLocation ? ' ('+app.tattooLocation+')' : ''}</td>
+                    <td>${app.employmentStatus || '—'}</td>
+                    <td>${app.currentlyRendering || '—'}</td>
+                    <td>${app.renderingPeriod || '—'}</td>
+                    <td>${coeDisplay}</td>
+                    <td>${resumeDisplay}</td>
+                    <td>${app.appliedAt || '—'}</td>
+                    <td>${badge}</td>
+                    <td>${notesButton}</td>
+                    <td>${prefDocs}</td>
+                    <td style="text-align:center; white-space:nowrap;">
+                        <button class="btn-small btn-qualified" data-key="${key}">✓ Q</button>
+                        <button class="btn-small btn-unqualified" data-key="${key}">✗ UQ</button>
+                        <button class="btn-small btn-pending" data-key="${key}">⏳ P</button>
+                        <span class="action-icon edit" data-key="${key}" title="Edit"><i class="fas fa-pen"></i></span>
+                        <span class="action-icon delete" data-key="${key}" title="Delete"><i class="fas fa-trash"></i></span>
+                    </td>
+                </tr>`;
+            });
+            tableBody.innerHTML = html;
+            applicantCountEl.textContent = Object.keys(applicants).length;
+            updatePagination();
+            updateStats();
+
+            // --- attach events ---
+            document.querySelectorAll('.resume-link').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const key = this.dataset.key;
+                    const app = applicants[key];
+                    if (app) showResumeModal(app);
+                });
+            });
+            document.querySelectorAll('.btn-qualified').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const key = this.dataset.key;
+                    updateQualified(key, 'qualified');
+                });
+            });
+            document.querySelectorAll('.btn-unqualified').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const key = this.dataset.key;
+                    updateQualified(key, 'unqualified');
+                });
+            });
+            document.querySelectorAll('.btn-pending').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const key = this.dataset.key;
+                    updateQualified(key, 'pending');
+                });
+            });
+            document.querySelectorAll('.btn-notes').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const key = this.dataset.key;
+                    const app = applicants[key];
+                    if (app) openNotesModal(key, app);
+                });
+            });
+            document.querySelectorAll('.action-icon.edit').forEach(icon => {
+                icon.addEventListener('click', function() {
+                    const key = this.dataset.key;
+                    const app = applicants[key];
+                    if (app) openEditModal(key, app);
+                });
+            });
+            document.querySelectorAll('.action-icon.delete').forEach(icon => {
+                icon.addEventListener('click', function() {
+                    const key = this.dataset.key;
+                    if (confirm('Delete this applicant?')) {
+                        delete applicants[key];
+                        if (firebaseReady && database && !key.startsWith('app_') && !key.startsWith('local_')) {
+                            remove(ref(database, 'applicants/' + key)).catch(err => console.warn('Firebase delete error:', err));
+                        }
+                        saveToLocalStorage();
+                        renderTable();
+                    }
+                });
+            });
+        }
+
+        function updateQualified(key, status) {
+            applicants[key].qualified = status;
+            if (firebaseReady && database && !key.startsWith('app_') && !key.startsWith('local_')) {
+                update(ref(database, 'applicants/' + key), { qualified: status }).catch(err => console.warn('Firebase update error:', err));
+            }
+            saveToLocalStorage();
+            renderTable();
+        }
+
+        function updateStats() {
+            const keys = Object.keys(applicants);
+            const total = keys.length;
+            const withResume = keys.filter(k => applicants[k].resume && (applicants[k].resume.url || applicants[k].resume.dataURL)).length;
+            const ages = keys.map(k => parseInt(applicants[k].age)).filter(a => !isNaN(a) && a > 0);
+            const avgAge = ages.length ? Math.round(ages.reduce((a,b) => a+b, 0) / ages.length) : 0;
+            const qualified = keys.filter(k => applicants[k].qualified === 'qualified').length;
+            const unqualified = keys.filter(k => applicants[k].qualified === 'unqualified').length;
+            totalAppsEl.textContent = total;
+            withResumeEl.textContent = withResume;
+            avgAgeEl.textContent = avgAge;
+            qualifiedCountEl.textContent = qualified;
+            unqualifiedCountEl.textContent = unqualified;
+            lastUpdatedEl.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+        }
+
+        function updatePagination() {
+            const totalPages = getTotalPages();
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prevPage').disabled = currentPage <= 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+        }
+
+        // --- Notes Modal ---
+        let notesEditingKey = null;
+        function openNotesModal(key, app) {
+            notesEditingKey = key;
+            document.getElementById('notesApplicantName').textContent = app.fullName || 'Applicant';
+            document.getElementById('notesTextarea').value = app.notes || '';
+            document.getElementById('notesModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeNotesModal() {
+            document.getElementById('notesModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            notesEditingKey = null;
+        }
+        document.getElementById('notesModalClose').addEventListener('click', closeNotesModal);
+        document.getElementById('notesCancelBtn').addEventListener('click', closeNotesModal);
+        document.getElementById('notesModal').addEventListener('click', function(e) {
+            if (e.target === this) closeNotesModal();
+        });
+        document.getElementById('notesSaveBtn').addEventListener('click', function() {
+            const key = notesEditingKey;
+            if (!key) return;
+            const newNotes = document.getElementById('notesTextarea').value.trim();
+            if (applicants[key]) {
+                applicants[key].notes = newNotes;
+                if (firebaseReady && database && !key.startsWith('app_') && !key.startsWith('local_')) {
+                    update(ref(database, 'applicants/' + key), { notes: newNotes }).catch(err => console.warn('Firebase notes error:', err));
+                }
+                saveToLocalStorage();
+                renderTable();
+                closeNotesModal();
+                alert('✅ Notes saved!');
+            }
+        });
+
+        // --- Edit Modal ---
+        let editingKey = null;
+        function openEditModal(key, app) {
+            editingKey = key;
+            document.getElementById('editKey').value = key;
+            document.getElementById('editFullName').value = app.fullName || '';
+            document.getElementById('editMiddleName').value = app.middleName || '';
+            document.getElementById('editResidentialAddress').value = app.residentialAddress || '';
+            document.getElementById('editReligion').value = app.religion || '';
+            document.getElementById('editVaccinationStatus').value = app.vaccinationStatus || '';
+            document.getElementById('editContactNumber').value = app.contactNumber || '';
+            document.getElementById('editEmail').value = app.email || '';
+            document.getElementById('editHasViber').value = app.hasViber || 'No';
+            document.getElementById('editViberNumber').value = app.viberNumber || '';
+            document.getElementById('editCivilStatus').value = app.civilStatus || 'Single';
+            document.getElementById('editInLiveInRelationship').value = app.inLiveInRelationship || 'No';
+            document.getElementById('editHasChildren').value = app.hasChildren || 'No';
+            document.getElementById('editAge').value = app.age || '';
+            document.getElementById('editGender').value = app.gender || 'Male';
+            document.getElementById('editHeight').value = app.height || '';
+            document.getElementById('editWeight').value = app.weight || '';
+            document.getElementById('editEducation').value = app.education || 'Senior High School Graduate';
+            document.getElementById('editHasWorkExperience').value = app.hasWorkExperience || 'No';
+            document.getElementById('editWorkExperienceDesc').value = app.workExperience || '';
+            document.getElementById('editQualities').value = app.qualities || '';
+            document.getElementById('editCommSkill').value = app.commSkill || 'Good';
+            document.getElementById('editDesiredLocation').value = app.desiredLocation || '';
+            document.getElementById('editDistanceTime').value = app.distanceTime || '';
+            document.getElementById('editTransportMode').value = app.transportMode || 'Private vehicle';
+            document.getElementById('editEoBranch').value = app.eoBranch || '';
+            document.getElementById('editHasTattoo').value = app.hasTattoo || 'No';
+            document.getElementById('editTattooLocation').value = app.tattooLocation || '';
+            document.getElementById('editTattooSize').value = app.tattooSize || '';
+            document.getElementById('editEmploymentStatus').value = app.employmentStatus || 'Unemployed';
+            document.getElementById('editCurrentlyRendering').value = app.currentlyRendering || 'No';
+            document.getElementById('editRenderingPeriod').value = app.renderingPeriod || '';
+            document.getElementById('editHasCOE').value = app.hasCOE || 'No';
+            document.getElementById('editQualified').value = app.qualified || 'pending';
+            document.getElementById('editNotes').value = app.notes || '';
+
+            const prefs = app.preferredDocs || [];
+            document.querySelectorAll('.editPrefDoc').forEach(cb => {
+                cb.checked = prefs.includes(cb.value);
+            });
+
+            toggleEditTattoo(document.getElementById('editHasTattoo').value);
+            toggleEditRendering(document.getElementById('editEmploymentStatus').value);
+            toggleEditWorkExp(document.getElementById('editHasWorkExperience').value);
+            toggleEditViber(document.getElementById('editHasViber').value);
+
+            document.getElementById('editModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function toggleEditTattoo(val) {
+            document.getElementById('editTattooDetails').style.display = (val === 'Yes') ? 'block' : 'none';
+        }
+        function toggleEditRendering(val) {
+            document.getElementById('editRenderingDetails').style.display = (val === 'Employed') ? 'block' : 'none';
+        }
+        function toggleEditWorkExp(val) {
+            document.getElementById('editWorkExperienceDetails').style.display = (val === 'Yes') ? 'block' : 'none';
+        }
+        function toggleEditViber(val) {
+            document.getElementById('editViberDetails').style.display = (val === 'Yes') ? 'block' : 'none';
+        }
+
+        document.getElementById('editHasTattoo').addEventListener('change', function() {
+            toggleEditTattoo(this.value);
+        });
+        document.getElementById('editEmploymentStatus').addEventListener('change', function() {
+            toggleEditRendering(this.value);
+        });
+        document.getElementById('editHasWorkExperience').addEventListener('change', function() {
+            toggleEditWorkExp(this.value);
+        });
+        document.getElementById('editHasViber').addEventListener('change', function() {
+            toggleEditViber(this.value);
+        });
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            editingKey = null;
+        }
+
+        document.getElementById('editModalClose').addEventListener('click', closeEditModal);
+        document.getElementById('editCancelBtn').addEventListener('click', closeEditModal);
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const key = document.getElementById('editKey').value;
+            if (!key) return;
+
+            const prefDocs = document.querySelectorAll('.editPrefDoc:checked');
+            const preferredDocs = Array.from(prefDocs).map(cb => cb.value);
+
+            const updatedData = {
+                fullName: document.getElementById('editFullName').value.trim(),
+                middleName: document.getElementById('editMiddleName').value.trim(),
+                residentialAddress: document.getElementById('editResidentialAddress').value.trim(),
+                religion: document.getElementById('editReligion').value.trim(),
+                vaccinationStatus: document.getElementById('editVaccinationStatus').value,
+                contactNumber: document.getElementById('editContactNumber').value.trim(),
+                email: document.getElementById('editEmail').value.trim(),
+                hasViber: document.getElementById('editHasViber').value,
+                viberNumber: document.getElementById('editViberNumber').value.trim(),
+                civilStatus: document.getElementById('editCivilStatus').value,
+                inLiveInRelationship: document.getElementById('editInLiveInRelationship').value,
+                hasChildren: document.getElementById('editHasChildren').value,
+                age: document.getElementById('editAge').value,
+                gender: document.getElementById('editGender').value,
+                height: document.getElementById('editHeight').value.trim(),
+                weight: document.getElementById('editWeight').value,
+                education: document.getElementById('editEducation').value,
+                hasWorkExperience: document.getElementById('editHasWorkExperience').value,
+                workExperience: document.getElementById('editWorkExperienceDesc').value.trim(),
+                qualities: document.getElementById('editQualities').value.trim() || 'None',
+                commSkill: document.getElementById('editCommSkill').value,
+                desiredLocation: document.getElementById('editDesiredLocation').value.trim(),
+                distanceTime: document.getElementById('editDistanceTime').value.trim(),
+                transportMode: document.getElementById('editTransportMode').value,
+                eoBranch: document.getElementById('editEoBranch').value,
+                hasTattoo: document.getElementById('editHasTattoo').value,
+                tattooLocation: document.getElementById('editTattooLocation').value.trim(),
+                tattooSize: document.getElementById('editTattooSize').value.trim(),
+                employmentStatus: document.getElementById('editEmploymentStatus').value,
+                currentlyRendering: document.getElementById('editCurrentlyRendering').value,
+                renderingPeriod: document.getElementById('editRenderingPeriod').value.trim(),
+                hasCOE: document.getElementById('editHasCOE').value,
+                qualified: document.getElementById('editQualified').value,
+                notes: document.getElementById('editNotes').value.trim(),
+                preferredDocs: preferredDocs
+            };
+
+            if (applicants[key] && applicants[key].resume) {
+                updatedData.resume = applicants[key].resume;
+            }
+
+            applicants[key] = { ...applicants[key], ...updatedData };
+
+            if (firebaseReady && database && !key.startsWith('app_') && !key.startsWith('local_')) {
+                update(ref(database, 'applicants/' + key), updatedData).catch(err => console.warn('Firebase update error:', err));
+            }
+
+            saveToLocalStorage();
+            renderTable();
+            closeEditModal();
+            alert('✅ Applicant updated!');
+        });
+
+        // --- Resume Modal ---
+        function showResumeModal(app) {
+            const modal = document.getElementById('resumeModal');
+            const preview = document.getElementById('resumePreview');
+            let fileHtml = '';
+            const resume = app.resume;
+            if (resume && (resume.url || resume.dataURL)) {
+                const url = resume.url || resume.dataURL;
+                const fileName = resume.name || 'resume';
+                if (resume.url) {
+                    if (url.match(/\.(jpg|jpeg|png|gif|bmp|webp)$/i)) {
+                        fileHtml = `<div class="resume-file-display"><img src="${url}" alt="${fileName}" /></div>`;
+                    } else {
+                        fileHtml = `<div class="resume-file-display"><iframe src="${url}" title="${fileName}"></iframe></div>`;
+                    }
+                    fileHtml += `<div style="text-align:center;margin-top:0.5rem;"><a href="${url}" target="_blank" class="download-btn"><i class="fas fa-external-link-alt"></i> Open in new tab</a></div>`;
+                } else if (resume.dataURL) {
+                    const dataURL = resume.dataURL;
+                    const fileType = resume.type || '';
+                    if (fileType.startsWith('image/')) {
+                        fileHtml = `<div class="resume-file-display"><img src="${dataURL}" alt="${fileName}" /></div>`;
+                    } else if (fileType === 'application/pdf') {
+                        fileHtml = `<div class="resume-file-display"><iframe src="${dataURL}#toolbar=1" title="${fileName}"></iframe></div>`;
+                    } else {
+                        fileHtml = `<div class="resume-file-display"><div class="file-placeholder"><i class="fas fa-file-alt"></i><p><strong>${fileName}</strong></p><p style="font-size:0.8rem;color:#5a7e91;">Preview not available.</p></div><a href="${dataURL}" download="${fileName}" class="download-btn"><i class="fas fa-download"></i> Download</a></div>`;
+                    }
+                    if (!fileType.startsWith('image/') && fileType !== 'application/pdf') {
+                        // already has download
+                    } else {
+                        fileHtml += `<div style="text-align:center;margin-top:0.5rem;"><a href="${dataURL}" download="${fileName}" class="download-btn"><i class="fas fa-download"></i> Download ${fileName}</a></div>`;
+                    }
+                }
+            } else {
+                fileHtml = `<div class="resume-file-display"><div class="file-placeholder"><i class="fas fa-exclamation-circle" style="color:#e74c3c;"></i><p>No resume attached</p></div></div>`;
+            }
+            preview.innerHTML = `
+                <div class="field"><span class="label">Applicant</span><span class="value"><strong>${app.fullName}</strong></span></div>
+                <div class="field"><span class="label">Branch</span><span class="value">${app.eoBranch || '—'}</span></div>
+                <div class="field"><span class="label">Applied</span><span class="value">${app.appliedAt || '—'}</span></div>
+                <div class="field"><span class="label">Resume</span><span class="value">${app.resume ? app.resume.name || 'File attached' : 'No resume'}</span></div>
+                ${fileHtml}
+            `;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        document.getElementById('modalClose').addEventListener('click', function() {
+            document.getElementById('resumeModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+        document.getElementById('resumeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // --- Firebase real-time listeners ---
+        if (firebaseReady && database) {
+            const applicantsRef = ref(database, 'applicants');
+
+            onChildAdded(applicantsRef, (snapshot) => {
+                const key = snapshot.key;
+                if (!applicants[key]) {
+                    applicants[key] = snapshot.val();
+                    if (!applicants[key].qualified) applicants[key].qualified = 'pending';
+                    saveToLocalStorage();
+                    renderTable();
+                }
+            });
+
+            onChildChanged(applicantsRef, (snapshot) => {
+                const key = snapshot.key;
+                if (applicants[key]) {
+                    // Only update if we already have this key (avoid overwriting local changes)
+                    // We'll merge carefully
+                    const newData = snapshot.val();
+                    for (const field in newData) {
+                        applicants[key][field] = newData[field];
+                    }
+                    if (!applicants[key].qualified) applicants[key].qualified = 'pending';
+                    saveToLocalStorage();
+                    renderTable();
+                } else {
+                    // If we don't have it, add it
+                    applicants[key] = snapshot.val();
+                    if (!applicants[key].qualified) applicants[key].qualified = 'pending';
+                    saveToLocalStorage();
+                    renderTable();
+                }
+            });
+
+            onChildRemoved(applicantsRef, (snapshot) => {
+                const key = snapshot.key;
+                if (applicants[key] && !key.startsWith('app_') && !key.startsWith('local_')) {
+                    delete applicants[key];
+                    saveToLocalStorage();
+                    renderTable();
+                }
+            });
+        }
+
+        // --- INITIAL DATA LOAD: Merge Firebase + localStorage ---
+        async function loadInitialData() {
+            // 1. Load from localStorage first (fast)
+            const hasLocalData = loadFromLocalStorage();
+
+            // 2. Load from Firebase and merge
+            if (firebaseReady && database) {
+                try {
+                    const snapshot = await get(ref(database, 'applicants'));
+                    const firebaseData = snapshot.val();
+                    if (firebaseData && typeof firebaseData === 'object') {
+                        const count = mergeFirebaseData(firebaseData);
+                        if (count > 0) {
+                            saveToLocalStorage();
+                            renderTable();
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('⚠️ Firebase load error:', e);
+                }
+            }
+
+            // 3. If no data at all, show empty state
+            if (Object.keys(applicants).length === 0) {
+                renderTable();
+            } else {
+                renderTable();
+            }
+        }
+
+        // --- Start the app ---
+        loadInitialData();
+
+        // --- Filter buttons ---
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                currentPage = 1;
+                renderTable();
+            });
+        });
+
+        // --- Pagination ---
+        document.getElementById('prevPage').addEventListener('click', function() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+            }
+        });
+        document.getElementById('nextPage').addEventListener('click', function() {
+            if (currentPage < getTotalPages()) {
+                currentPage++;
+                renderTable();
+            }
+        });
+
+        // --- Delete All (with confirmation) ---
+        document.getElementById('deleteAllBtn').addEventListener('click', function() {
+            const count = Object.keys(applicants).length;
+            if (count === 0) {
+                alert('No applicants to delete.');
+                return;
+            }
+            if (confirm(`⚠️ Delete ALL ${count} applicants? This cannot be undone!`)) {
+                if (firebaseReady && database) {
+                    remove(ref(database, 'applicants')).catch(err => console.warn('Firebase delete all error:', err));
+                }
+                applicants = {};
+                saveToLocalStorage();
+                renderTable();
+                alert('✅ All applicants deleted.');
+            }
+        });
+
+        // --- Sync / Refresh button ---
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            if (firebaseReady && database) {
+                get(ref(database, 'applicants'))
+                    .then(snapshot => {
+                        const data = snapshot.val();
+                        if (data && typeof data === 'object') {
+                            // Merge Firebase data, but keep existing local data if it's newer
+                            let count = 0;
+                            for (const key in data) {
+                                if (!applicants[key] || (applicants[key] && !key.startsWith('app_') && !key.startsWith('local_'))) {
+                                    // Only overwrite if the existing one is from Firebase and we're merging
+                                    // For safety, we'll only add new ones or update existing Firebase keys
+                                    if (!applicants[key]) {
+                                        applicants[key] = data[key];
+                                        if (!applicants[key].qualified) applicants[key].qualified = 'pending';
+                                        count++;
+                                    } else if (!key.startsWith('app_') && !key.startsWith('local_')) {
+                                        // Update existing Firebase entries
+                                        for (const field in data[key]) {
+                                            applicants[key][field] = data[key][field];
+                                        }
+                                        if (!applicants[key].qualified) applicants[key].qualified = 'pending';
+                                        count++;
+                                    }
+                                }
+                            }
+                            saveToLocalStorage();
+                            renderTable();
+                            alert(`✅ Synced! ${count} applicants updated from Firebase.`);
+                        } else {
+                            alert('ℹ️ No data in Firebase. Showing local data only.');
+                        }
+                    })
+                    .catch(err => {
+                        alert('❌ Error syncing: ' + err.message);
+                        console.error(err);
+                    });
+            } else {
+                loadFromLocalStorage();
+                renderTable();
+                alert('✅ Refreshed from localStorage.');
+            }
+        });
+
+        // --- Logout ---
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('eo_admin_logged_in');
+            window.location.replace('admin-login.html');
+        });
+
+        console.log('✅ Admin panel loaded – data is safe in both Firebase and localStorage.');
+    </script>
+</body>
+</html>
